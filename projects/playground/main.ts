@@ -6,7 +6,7 @@ import { logger } from './src/utils/logger.ts';
 import { store, StoreKey } from './src/utils/store.ts';
 
 const api = traktApi({
-  environment: Environment.production_private,
+  environment: Environment.production,
   apiKey: TRAKT_CLIENT_ID,
 });
 

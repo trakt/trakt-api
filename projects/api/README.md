@@ -28,14 +28,15 @@ if (res.status === 200) {
 
 ### Environment
 
-By default the client targets production. Pass an `environment` to override:
+By default the client targets production. Pass an `environment` to override,
+for example the Premium host:
 
 ```ts
-import { Environment, traktApi } from '@trakt/api';
+import { traktApi } from '@trakt/api';
 
-const staging = traktApi({
+const premium = traktApi({
   apiKey: '<client-id>',
-  environment: Environment.staging,
+  environment: 'https://apiz.trakt.tv',
 });
 ```
 

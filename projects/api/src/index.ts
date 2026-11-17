@@ -39,7 +39,7 @@ export { Environment, traktContract };
 /** Options for constructing a Trakt API client via {@link traktApi}. */
 export type TraktApiOptions = {
   /**
-   * Trakt API environment target (production, staging, development)
+   * Trakt API environment target (production, development)
    */
   environment:
     | Environment
