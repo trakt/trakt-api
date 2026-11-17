@@ -47,7 +47,7 @@ const apiServers = [
     description: 'Production',
   },
   {
-    url: Environment.production_private,
+    url: 'https://apiz.trakt.tv',
     description: 'Private production',
   },
 ];
