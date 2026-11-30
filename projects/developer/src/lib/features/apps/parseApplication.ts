@@ -17,6 +17,7 @@ export function parseApplication({
   dev = false,
   enforceProductionRedirects = false,
   redirectsOptional = false,
+  savedRedirects = [],
 }: {
   name: string;
   description: string;
@@ -26,6 +27,8 @@ export function parseApplication({
   enforceProductionRedirects?: boolean;
   /** Production apps without browser sign-in can have an empty redirect list. */
   redirectsOptional?: boolean;
+  /** Saved redirects that predate the Production rules and may stay. */
+  savedRedirects?: ReadonlyArray<string>;
 }): ApplicationInput {
   const redirect_uri = splitLines(redirects);
   const origins = splitLines(originsText);
@@ -66,7 +69,9 @@ export function parseApplication({
   }
 
   const blocked = enforceProductionRedirects
-    ? unsafeRedirectUris(redirects)
+    ? unsafeRedirectUris(redirects).filter(
+        (uri) => !savedRedirects.includes(uri),
+      )
     : [];
   if (blocked.length > 0) {
     throw new Error(
