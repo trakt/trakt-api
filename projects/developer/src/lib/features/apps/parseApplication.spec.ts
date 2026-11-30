@@ -142,6 +142,31 @@ describe('V3 application validation parity', () => {
     ).toEqual(['myapp://callback']);
   });
 
+  it('keeps saved production redirects while adding public https ones', () => {
+    const base = {
+      name: 'App',
+      description: '',
+      originsText: '',
+      enforceProductionRedirects: true,
+      savedRedirects: ['myapp://callback'],
+    };
+
+    expect(
+      parseApplication({
+        ...base,
+        redirects: 'https://example.com/cb\nmyapp://callback',
+      }).redirect_uri,
+    ).toEqual(['https://example.com/cb', 'myapp://callback']);
+    expect(() =>
+      parseApplication({
+        ...base,
+        redirects: 'myapp://callback\nmyapp://other',
+      }),
+    ).toThrow(
+      'Production redirect URIs must use https:// on a domain you control. Change myapp://other.',
+    );
+  });
+
   it('lets a read-only Production app save without a redirect', () => {
     const base = {
       name: 'Poster Wall',

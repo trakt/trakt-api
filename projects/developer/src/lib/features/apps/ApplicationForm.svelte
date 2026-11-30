@@ -2,6 +2,7 @@
   import type { ApplicationFormProps } from "./ApplicationFormProps.ts";
   import { parseApplication } from "./parseApplication.ts";
   import RedirectUriWarning from "./RedirectUriWarning.svelte";
+  import { splitLines } from "./splitLines.ts";
   import { unsafeRedirectUris } from "./unsafeRedirectUris.ts";
 
   const {
@@ -24,14 +25,21 @@
   const readOnly = initial?.app_type === "production_read_only";
   const redirectsOptional =
     readOnly || (!!initial && !initial.dev && !initial.redirect_uri.trim());
-  const enforceProductionRedirects = $derived(
-    !dev && (!initial || redirects !== initial.redirect_uri),
-  );
+  const savedRedirects =
+    initial && !initial.dev ? splitLines(initial.redirect_uri) : [];
   const blockedRedirects = $derived(
-    enforceProductionRedirects ? unsafeRedirectUris(redirects) : [],
+    dev
+      ? []
+      : unsafeRedirectUris(redirects).filter(
+          (uri) => !savedRedirects.includes(uri),
+        ),
   );
   const unsafeRedirects = $derived(
-    dev || enforceProductionRedirects ? [] : unsafeRedirectUris(redirects),
+    dev
+      ? []
+      : unsafeRedirectUris(redirects).filter((uri) =>
+          savedRedirects.includes(uri),
+        ),
   );
 
   function submit(event: SubmitEvent) {
@@ -43,8 +51,9 @@
         redirects,
         originsText: origins,
         dev,
-        enforceProductionRedirects,
+        enforceProductionRedirects: !dev,
         redirectsOptional,
+        savedRedirects,
       });
       error = "";
       onSave(input);
