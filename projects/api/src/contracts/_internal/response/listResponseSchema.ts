@@ -1,4 +1,4 @@
-import { sortEnumSchema } from '../../users/schema/request/sortParamsSchema.ts';
+import { watchlistSortEnumSchema } from '../../users/schema/request/watchlistSortEnumSchema.ts';
 import { asString, z } from '../z.ts';
 import { listPrivacyEnumSchema } from './listPrivacyEnumSchema.ts';
 import { profileResponseSchema } from './profileResponseSchema.ts';
@@ -16,7 +16,7 @@ export const listResponseSchema = z.object({
   ),
   display_numbers: z.boolean(),
   allow_comments: z.boolean(),
-  sort_by: sortEnumSchema,
+  sort_by: watchlistSortEnumSchema,
   sort_how: sortDirectionSchema,
   created_at: z.string().datetime(),
   updated_at: z.string().datetime(),

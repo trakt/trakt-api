@@ -12,10 +12,10 @@ import { listedShowResponseSchema } from '../../_internal/response/listedShowRes
 import { z } from '../../_internal/z.ts';
 import { listCommentsSortParamsSchema } from '../schema/request/listCommentsSortParamsSchema.ts';
 import { profileParamsSchema } from '../schema/request/profileParamsSchema.ts';
-import { sortParamsSchema } from '../schema/request/sortParamsSchema.ts';
+import { watchlistSortEnumSchema } from '../schema/request/watchlistSortEnumSchema.ts';
 
 const sortedWatchlistPathParamsSchema = profileParamsSchema.merge(
-  sortParamsSchema.partial(),
+  z.object({ sort: watchlistSortEnumSchema.optional() }),
 );
 
 const watchlistQuerySchema = extendedMediaQuerySchema
