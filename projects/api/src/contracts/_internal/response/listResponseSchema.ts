@@ -21,6 +21,12 @@ export const listResponseSchema = z.object({
   created_at: z.string().datetime(),
   updated_at: z.string().datetime(),
   item_count: z.number().int(),
+  /***
+   * Total runtime in minutes of every item on the list: movie and episode
+   * runtimes, plus the aired runtime of each show and season. Missing where
+   * the list comes from a source that does not carry it.
+   */
+  total_runtime: z.number().int().nullish(),
   comment_count: z.number().int(),
   likes: z.number().int(),
   ids: z.object({
