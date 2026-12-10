@@ -14,10 +14,17 @@ import { peopleReportRequestSchema } from './schema/request/peopleReportRequestS
 import { personLanguageQuerySchema } from './schema/request/personLanguageQuerySchema.ts';
 import { peopleMovieCreditsResponseSchema } from './schema/response/peopleMovieCreditsResponseSchema.ts';
 import { peopleShowCreditsResponseSchema } from './schema/response/peopleShowCreditsResponseSchema.ts';
+import { peopleShowEpisodeCreditsResponseSchema } from './schema/response/peopleShowEpisodeCreditsResponseSchema.ts';
 import { personResponseSchema } from './schema/response/personResponseSchema.ts';
 
 const startDateParamsSchema = z.object({
   start_date: z.string().describe('UTC date to start checking for updates.'),
+});
+
+const showIdParamsSchema = z.object({
+  show_id: z.string().openapi({
+    description: 'The id/slug of the show.',
+  }),
 });
 
 const personUpdatedResponseSchema = z.object({
@@ -78,6 +85,20 @@ The \`crew\` object will be broken up by department into \`production\`, \`art\`
       method: 'GET',
       responses: {
         200: peopleShowCreditsResponseSchema,
+      },
+    },
+    showEpisodes: {
+      summary: 'Get show episode credits',
+      description: `#### 📄 Pagination ✨ Extended Info
+Returns the episodes of a show this person is credited on, sorted by season then episode number. Specials are not included.
+
+Each item has a \`characters\` array for acting roles and a \`jobs\` object of crew jobs by department, plus a standard \`episode\` object. \`characters\` is empty when the person only has crew jobs on that episode, and \`jobs\` is empty when they only acted. An episode credited both ways appears once with both merged.`,
+      path: '/shows/:show_id/episodes',
+      pathParams: idParamsSchema.merge(showIdParamsSchema),
+      query: extendedMediaQuerySchema.merge(pageQuerySchema),
+      method: 'GET',
+      responses: {
+        200: peopleShowEpisodeCreditsResponseSchema.array(),
       },
     },
     lists: {
@@ -186,6 +207,8 @@ export { peopleMovieCreditsResponseSchema };
 
 export { peopleShowCreditsResponseSchema };
 
+export { peopleShowEpisodeCreditsResponseSchema };
+
 export { peopleReportRequestSchema };
 /** The people report request payload. */
 export type PeopleReportRequest = z.infer<typeof peopleReportRequestSchema>;
@@ -196,4 +219,8 @@ export type PeopleMovieCreditsResponse = z.infer<
 /** The people show credits response payload. */
 export type PeopleShowCreditsResponse = z.infer<
   typeof peopleShowCreditsResponseSchema
+>;
+/** The people show episode credits response payload. */
+export type PeopleShowEpisodeCreditsResponse = z.infer<
+  typeof peopleShowEpisodeCreditsResponseSchema
 >;
