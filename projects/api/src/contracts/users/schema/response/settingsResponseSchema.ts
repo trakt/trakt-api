@@ -52,7 +52,6 @@ export const settingsResponseSchema = z.object({
       release_date_ignore_runtime: z.boolean(),
       display_early_ratings: z.boolean(),
       hide_episode_type_tags: z.boolean(),
-      hide_unsaved_filters_prompt: z.boolean(),
       spoilers: z.object({
         episodes: z.string().nullish(),
         shows: z.string().nullish(),
