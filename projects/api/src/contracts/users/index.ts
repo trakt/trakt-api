@@ -84,7 +84,6 @@ import {
   type yearReviewImagesSchema,
 } from './schema/response/yearInReviewResponseSchema.ts';
 import { favorites } from './subroutes/favorites.ts';
-import { filters } from './subroutes/filters.ts';
 import { hidden } from './subroutes/hidden.ts';
 import { history } from './subroutes/history.ts';
 import { ratings } from './subroutes/ratings.ts';
@@ -690,7 +689,6 @@ type UsersInput = typeof GLOBAL_LEVEL &
     smartListDrafts: typeof smartListDrafts;
     hidden: typeof hidden;
     requests: typeof requests;
-    filters: typeof filters;
   };
 type UsersRouter = ReturnType<
   typeof builder.router<UsersInput, '/users', { pathPrefix: '/users' }>
@@ -713,7 +711,6 @@ export const users = builder.router(
     smartListDrafts,
     hidden,
     requests,
-    filters,
   },
   {
     pathPrefix: '/users',
@@ -721,7 +718,6 @@ export const users = builder.router(
 ) as unknown as UsersRouter;
 
 export type * from './subroutes/favorites.ts';
-export type * from './subroutes/filters.ts';
 export type * from './subroutes/hidden.ts';
 export type * from './subroutes/history.ts';
 export type * from './subroutes/ratings.ts';
