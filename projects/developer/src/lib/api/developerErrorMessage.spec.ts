@@ -31,6 +31,14 @@ const API_ERROR_CODES = [
   'profile_not_found',
   'review_not_found',
   'redirect_not_allowed',
+  'webhook_not_found',
+  'webhook_url_invalid',
+  'webhook_event_types_invalid',
+  'webhooks_unavailable',
+  'webhook_unverified',
+  'webhook_disabled_by_admin',
+  'webhook_secret_conflict',
+  'webhooks_disabled',
 ];
 
 describe('developerErrorMessage', () => {
