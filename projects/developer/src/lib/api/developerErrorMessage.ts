@@ -41,6 +41,18 @@ const DEVELOPER_ERROR_MESSAGES = {
   review_not_found: 'This app has no review yet.',
   redirect_not_allowed:
     'Production redirect URIs must use https:// on a domain you control. Localhost and custom app schemes only work on Development apps.',
+  webhook_not_found: 'This app has no webhook yet.',
+  webhook_url_invalid:
+    'Enter a public https URL on the default port, with a domain name instead of an IP address.',
+  webhook_event_types_invalid: 'Choose at least one event type from the list.',
+  webhooks_unavailable: 'Webhooks are not available for this app.',
+  webhook_unverified: 'Verify the webhook URL before sending a test event.',
+  webhook_disabled_by_admin:
+    'This webhook was turned off by Trakt. Contact support to turn it back on.',
+  webhook_secret_conflict:
+    'The secret was just rolled. Reload the page and try again.',
+  webhooks_disabled:
+    'Webhooks are paused on our side right now. Try again later.',
 } as const;
 
 type DeveloperErrorCode = keyof typeof DEVELOPER_ERROR_MESSAGES;

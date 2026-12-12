@@ -38,4 +38,5 @@ export const applicationSchema = z.object({
     .nullish(),
   production_review: productionReviewSchema.nullish(),
   has_profile: z.boolean().nullish(),
+  webhooks_available: z.boolean().nullish(),
 });

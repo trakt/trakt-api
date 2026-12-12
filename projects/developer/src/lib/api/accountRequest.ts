@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { markRejectedSession } from '$lib/auth/markRejectedSession.ts';
 import { accessToken } from '$lib/auth/accessToken.ts';
+import { AccountRequestError } from './AccountRequestError.ts';
 import { developerErrorMessage } from './developerErrorMessage.ts';
 import { traktHeaders } from './traktHeaders.ts';
 import { API_BASE_URL } from './API_BASE_URL.ts';
@@ -39,7 +40,8 @@ export async function accountRequest({
     await markRejectedSession({ slot, accessToken: token });
   }
   if (!response.ok) {
-    const localized = developerErrorMessage(await errorCode(response));
+    const code = await errorCode(response);
+    const localized = developerErrorMessage(code);
     const messages: Record<number, string> = {
       400: 'The request could not be accepted. Check your details and try again.',
       401: 'Your session is no longer valid. Sign in again from the account menu.',
@@ -48,11 +50,14 @@ export async function accountRequest({
       422: 'Check your app details. The server could not accept these values.',
       429: 'Too many requests. Please wait before trying again.',
     };
-    throw new Error(
-      localized ??
+    throw new AccountRequestError({
+      message:
+        localized ??
         messages[response.status] ??
         `The request failed (${response.status}). Please try again.`,
-    );
+      status: response.status,
+      code: typeof code === 'string' ? code : undefined,
+    });
   }
 
   return response;
