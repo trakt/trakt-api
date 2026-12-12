@@ -29,6 +29,7 @@
   import PkceNotice from "./PkceNotice.svelte";
   import { productionNeedsRedirects } from "./productionNeedsRedirects.ts";
   import ProductionPanel from "./ProductionPanel.svelte";
+  import WebhookPanel from "$lib/features/webhooks/WebhookPanel.svelte";
   import { productionCardBadge } from "./productionCardBadge.ts";
   import RedirectUriWarning from "./RedirectUriWarning.svelte";
   import { unsafeRedirectUris } from "./unsafeRedirectUris.ts";
@@ -130,6 +131,9 @@
                 ? "Production access"
                 : "App information",
           },
+          ...(selected.webhooks_available
+            ? [{ id: "webhooks", label: "Webhooks" }]
+            : []),
           { id: "members", label: `Members · ${memberCount}` },
           ...(isOwner ? [{ id: "delete", label: "Delete app" }] : []),
         ]
@@ -682,6 +686,12 @@
               onChanged={refresh}
             />
           </div>
+
+          {#if selected.webhooks_available}
+            <div id="webhooks" class:is-active={activeSection === "webhooks"}>
+              <WebhookPanel {slot} appId={selected.id} {isOwner} />
+            </div>
+          {/if}
 
           <div id="members" class:is-active={activeSection === "members"}>
             <MembersPanel
