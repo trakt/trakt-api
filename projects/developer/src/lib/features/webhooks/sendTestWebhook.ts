@@ -7,12 +7,14 @@ export async function sendTestWebhook({
   slot,
   appId,
   eventType,
+  request = accountRequest,
 }: {
   slot: number;
   appId: number;
   eventType: string;
+  request?: typeof accountRequest;
 }): Promise<WebhookTestResult> {
-  const response = await accountRequest({
+  const response = await request({
     slot,
     path: webhookPath(appId, '/test'),
     init: { method: 'POST', body: JSON.stringify({ event_type: eventType }) },

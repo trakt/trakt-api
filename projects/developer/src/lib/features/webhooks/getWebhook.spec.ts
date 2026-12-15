@@ -1,15 +1,7 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { accessToken } from '$lib/auth/accessToken.ts';
+import { describe, expect, it, vi } from 'vitest';
+import { AccountRequestError } from '$lib/api/AccountRequestError.ts';
+import type { accountRequest } from '$lib/api/accountRequest.ts';
 import { getWebhook } from './getWebhook.ts';
-vi.mock('$lib/auth/accessToken.ts', () => ({ accessToken: vi.fn() }));
-vi.mock('$env/static/public', () => ({
-  PUBLIC_TRAKT_CLIENT_ID: 'test-client',
-}));
-
-afterEach(() => {
-  vi.unstubAllGlobals();
-  vi.clearAllMocks();
-});
 
 const webhook = {
   url: 'https://example.com/hook',
@@ -24,64 +16,62 @@ const webhook = {
 
 describe('getWebhook', () => {
   it('reads the webhook of the selected app and account', async () => {
-    vi.mocked(accessToken).mockResolvedValue('test-token');
-    const fetcher = vi.fn().mockResolvedValue(Response.json(webhook));
-    vi.stubGlobal('fetch', fetcher);
+    const request = vi
+      .fn<typeof accountRequest>()
+      .mockResolvedValue(Response.json(webhook));
 
-    await expect(getWebhook(2, 42)).resolves.toEqual(webhook);
-    const call = fetcher.mock.calls.at(0);
-    if (!call) throw new Error('fetch was not called');
-    expect(call[0]).toBe(
-      'https://api.trakt.tv/v3/users/me/applications/42/webhook',
+    await expect(getWebhook({ slot: 2, appId: 42, request })).resolves.toEqual(
+      webhook,
     );
-    expect(call[1].method).toBeUndefined();
-    expect(accessToken).toHaveBeenCalledWith(2);
+    expect(request).toHaveBeenCalledWith({
+      slot: 2,
+      path: '/v3/users/me/applications/42/webhook',
+    });
   });
 
   it('returns null when no webhook is set up yet', async () => {
-    vi.mocked(accessToken).mockResolvedValue('test-token');
-    vi.stubGlobal(
-      'fetch',
-      vi
-        .fn()
-        .mockResolvedValue(
-          Response.json({ error: 'webhook_not_found' }, { status: 404 }),
-        ),
+    const request = vi.fn<typeof accountRequest>().mockRejectedValue(
+      new AccountRequestError({
+        message: 'No webhook',
+        status: 404,
+        code: 'webhook_not_found',
+      }),
     );
 
-    await expect(getWebhook(2, 42)).resolves.toBeNull();
+    await expect(
+      getWebhook({ slot: 2, appId: 42, request }),
+    ).resolves.toBeNull();
   });
 
   it('still fails when the app itself is missing', async () => {
-    vi.mocked(accessToken).mockResolvedValue('test-token');
-    vi.stubGlobal(
-      'fetch',
-      vi
-        .fn()
-        .mockResolvedValue(
-          Response.json({ error: 'application_not_found' }, { status: 404 }),
-        ),
-    );
+    const failure = new AccountRequestError({
+      message: 'App missing',
+      status: 404,
+      code: 'application_not_found',
+    });
+    const request = vi.fn<typeof accountRequest>().mockRejectedValue(failure);
 
-    await expect(getWebhook(2, 42)).rejects.toThrow('no longer available');
+    await expect(getWebhook({ slot: 2, appId: 42, request })).rejects.toBe(
+      failure,
+    );
+  });
+
+  it('rethrows an error that is not an account request error', async () => {
+    const failure = new Error('offline');
+    const request = vi.fn<typeof accountRequest>().mockRejectedValue(failure);
+
+    await expect(getWebhook({ slot: 2, appId: 42, request })).rejects.toBe(
+      failure,
+    );
   });
 
   it('rejects a malformed webhook', async () => {
-    vi.mocked(accessToken).mockResolvedValue('test-token');
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue(Response.json({ url: 'https://example.com' })),
+    const request = vi
+      .fn<typeof accountRequest>()
+      .mockResolvedValue(Response.json({ url: 'https://example.com' }));
+
+    await expect(getWebhook({ slot: 2, appId: 42, request })).rejects.toThrow(
+      'could not be read',
     );
-
-    await expect(getWebhook(2, 42)).rejects.toThrow('could not be read');
-  });
-
-  it('never sends an anonymous request', async () => {
-    vi.mocked(accessToken).mockResolvedValue(null);
-    const fetcher = vi.fn();
-    vi.stubGlobal('fetch', fetcher);
-
-    await expect(getWebhook(2, 42)).rejects.toThrow('Sign in');
-    expect(fetcher).not.toHaveBeenCalled();
   });
 });

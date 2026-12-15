@@ -1,19 +1,9 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { accessToken } from '$lib/auth/accessToken.ts';
+import { describe, expect, it, vi } from 'vitest';
+import type { accountRequest } from '$lib/api/accountRequest.ts';
 import { listWebhookEventTypes } from './listWebhookEventTypes.ts';
-vi.mock('$lib/auth/accessToken.ts', () => ({ accessToken: vi.fn() }));
-vi.mock('$env/static/public', () => ({
-  PUBLIC_TRAKT_CLIENT_ID: 'test-client',
-}));
-
-afterEach(() => {
-  vi.unstubAllGlobals();
-  vi.clearAllMocks();
-});
 
 describe('listWebhookEventTypes', () => {
   it('reads the catalog with any example payload', async () => {
-    vi.mocked(accessToken).mockResolvedValue('test-token');
     const catalog = [
       {
         name: 'scrobble.stop',
@@ -21,23 +11,31 @@ describe('listWebhookEventTypes', () => {
         example: { id: 1, nested: { ok: true } },
       },
     ];
-    const fetcher = vi.fn().mockResolvedValue(Response.json(catalog));
-    vi.stubGlobal('fetch', fetcher);
+    const request = vi
+      .fn<typeof accountRequest>()
+      .mockResolvedValue(Response.json(catalog));
 
-    await expect(listWebhookEventTypes(3)).resolves.toEqual(catalog);
-    const call = fetcher.mock.calls.at(0);
-    if (!call) throw new Error('fetch was not called');
-    expect(call[0]).toBe('https://api.trakt.tv/v3/webhooks/event-types');
-    expect(accessToken).toHaveBeenCalledWith(3);
+    await expect(listWebhookEventTypes(3, request)).resolves.toEqual(catalog);
+    expect(request).toHaveBeenCalledWith({
+      slot: 3,
+      path: '/v3/webhooks/event-types',
+    });
   });
 
   it('rejects an entry without a name', async () => {
-    vi.mocked(accessToken).mockResolvedValue('test-token');
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue(Response.json([{ description: 'x' }])),
-    );
+    const request = vi
+      .fn<typeof accountRequest>()
+      .mockResolvedValue(Response.json([{ description: 'x' }]));
 
-    await expect(listWebhookEventTypes(3)).rejects.toThrow('could not be read');
+    await expect(listWebhookEventTypes(3, request)).rejects.toThrow(
+      'could not be read',
+    );
+  });
+
+  it('lets an error from the request through unchanged', async () => {
+    const failure = new Error('offline');
+    const request = vi.fn<typeof accountRequest>().mockRejectedValue(failure);
+
+    await expect(listWebhookEventTypes(3, request)).rejects.toBe(failure);
   });
 });

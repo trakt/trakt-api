@@ -2,11 +2,16 @@ import { accountRequest } from '$lib/api/accountRequest.ts';
 import { webhookPath } from './webhookPath.ts';
 import { webhookSecretSchema } from './webhookSecretSchema.ts';
 
-export async function revealWebhookSecret(
-  slot: number,
-  appId: number,
-): Promise<string> {
-  const response = await accountRequest({
+export async function revealWebhookSecret({
+  slot,
+  appId,
+  request = accountRequest,
+}: {
+  slot: number;
+  appId: number;
+  request?: typeof accountRequest;
+}): Promise<string> {
+  const response = await request({
     slot,
     path: webhookPath(appId, '/secret'),
   });

@@ -3,11 +3,16 @@ import type { Webhook } from './Webhook.ts';
 import { webhookPath } from './webhookPath.ts';
 import { webhookSchema } from './webhookSchema.ts';
 
-export async function verifyWebhook(
-  slot: number,
-  appId: number,
-): Promise<Webhook> {
-  const response = await accountRequest({
+export async function verifyWebhook({
+  slot,
+  appId,
+  request = accountRequest,
+}: {
+  slot: number;
+  appId: number;
+  request?: typeof accountRequest;
+}): Promise<Webhook> {
+  const response = await request({
     slot,
     path: webhookPath(appId, '/verify'),
     init: { method: 'POST' },

@@ -3,11 +3,16 @@ import type { RolledWebhookSecret } from './RolledWebhookSecret.ts';
 import { rolledWebhookSecretSchema } from './rolledWebhookSecretSchema.ts';
 import { webhookPath } from './webhookPath.ts';
 
-export async function rollWebhookSecret(
-  slot: number,
-  appId: number,
-): Promise<RolledWebhookSecret> {
-  const response = await accountRequest({
+export async function rollWebhookSecret({
+  slot,
+  appId,
+  request = accountRequest,
+}: {
+  slot: number;
+  appId: number;
+  request?: typeof accountRequest;
+}): Promise<RolledWebhookSecret> {
+  const response = await request({
     slot,
     path: webhookPath(appId, '/secret'),
     init: { method: 'POST' },

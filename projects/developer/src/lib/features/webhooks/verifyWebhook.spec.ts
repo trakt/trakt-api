@@ -1,15 +1,6 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { accessToken } from '$lib/auth/accessToken.ts';
+import { describe, expect, it, vi } from 'vitest';
+import type { accountRequest } from '$lib/api/accountRequest.ts';
 import { verifyWebhook } from './verifyWebhook.ts';
-vi.mock('$lib/auth/accessToken.ts', () => ({ accessToken: vi.fn() }));
-vi.mock('$env/static/public', () => ({
-  PUBLIC_TRAKT_CLIENT_ID: 'test-client',
-}));
-
-afterEach(() => {
-  vi.unstubAllGlobals();
-  vi.clearAllMocks();
-});
 
 const webhook = {
   url: 'https://example.com/hook',
@@ -24,38 +15,53 @@ const webhook = {
 
 describe('verifyWebhook', () => {
   it('posts to the verify route and returns the webhook', async () => {
-    vi.mocked(accessToken).mockResolvedValue('test-token');
-    const fetcher = vi.fn().mockResolvedValue(Response.json(webhook));
-    vi.stubGlobal('fetch', fetcher);
+    const request = vi
+      .fn<typeof accountRequest>()
+      .mockResolvedValue(Response.json(webhook));
 
-    await expect(verifyWebhook(3, 42)).resolves.toEqual(webhook);
-    const call = fetcher.mock.calls.at(0);
-    if (!call) throw new Error('fetch was not called');
-    expect(call[0]).toBe(
-      'https://api.trakt.tv/v3/users/me/applications/42/webhook/verify',
-    );
-    expect(call[1].method).toBe('POST');
-    expect(call[1].body).toBeUndefined();
+    await expect(
+      verifyWebhook({ slot: 3, appId: 42, request }),
+    ).resolves.toEqual(webhook);
+    expect(request).toHaveBeenCalledWith({
+      slot: 3,
+      path: '/v3/users/me/applications/42/webhook/verify',
+      init: { method: 'POST' },
+    });
   });
 
   it('keeps a failed verification readable', async () => {
-    vi.mocked(accessToken).mockResolvedValue('test-token');
     const failed = {
       ...webhook,
       status: 'unverified',
       verification: { ok: false, failure: 'status', status_code: 502 },
     };
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(failed)));
+    const request = vi
+      .fn<typeof accountRequest>()
+      .mockResolvedValue(Response.json(failed));
 
-    await expect(verifyWebhook(3, 42)).resolves.toMatchObject({
+    await expect(
+      verifyWebhook({ slot: 3, appId: 42, request }),
+    ).resolves.toMatchObject({
       verification: { ok: false, failure: 'status', status_code: 502 },
     });
   });
 
   it('rejects an unreadable answer', async () => {
-    vi.mocked(accessToken).mockResolvedValue('test-token');
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({})));
+    const request = vi
+      .fn<typeof accountRequest>()
+      .mockResolvedValue(Response.json({}));
 
-    await expect(verifyWebhook(3, 42)).rejects.toThrow('could not be read');
+    await expect(
+      verifyWebhook({ slot: 3, appId: 42, request }),
+    ).rejects.toThrow('could not be read');
+  });
+
+  it('lets an error from the request through unchanged', async () => {
+    const failure = new Error('offline');
+    const request = vi.fn<typeof accountRequest>().mockRejectedValue(failure);
+
+    await expect(verifyWebhook({ slot: 3, appId: 42, request })).rejects.toBe(
+      failure,
+    );
   });
 });
