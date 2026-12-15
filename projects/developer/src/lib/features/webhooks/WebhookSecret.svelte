@@ -34,7 +34,7 @@
 
   function reveal() {
     void run(async () => {
-      const revealed = await revealWebhookSecret(slot, appId);
+      const revealed = await revealWebhookSecret({ slot, appId });
       if (alive) secret = revealed;
     }, "Could not read the signing secret.");
   }
@@ -46,7 +46,7 @@
 
   function roll() {
     void run(async () => {
-      const rolled = await rollWebhookSecret(slot, appId);
+      const rolled = await rollWebhookSecret({ slot, appId });
       if (!alive) return;
       secret = rolled.secret;
       previousExpiresAt = rolled.previous_secret_expires_at;

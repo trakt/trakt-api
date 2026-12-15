@@ -8,12 +8,14 @@ export async function saveWebhook({
   slot,
   appId,
   input,
+  request = accountRequest,
 }: {
   slot: number;
   appId: number;
   input: WebhookInput;
+  request?: typeof accountRequest;
 }): Promise<Webhook> {
-  const response = await accountRequest({
+  const response = await request({
     slot,
     path: webhookPath(appId),
     init: { method: 'PUT', body: JSON.stringify(input) },

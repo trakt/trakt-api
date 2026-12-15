@@ -4,8 +4,9 @@ import { webhookEventTypeSchema } from './webhookEventTypeSchema.ts';
 
 export async function listWebhookEventTypes(
   slot: number,
+  request: typeof accountRequest = accountRequest,
 ): Promise<WebhookEventType[]> {
-  const response = await accountRequest({
+  const response = await request({
     slot,
     path: '/v3/webhooks/event-types',
   });

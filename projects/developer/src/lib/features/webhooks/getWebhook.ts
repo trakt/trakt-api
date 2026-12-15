@@ -4,11 +4,16 @@ import type { Webhook } from './Webhook.ts';
 import { webhookPath } from './webhookPath.ts';
 import { webhookSchema } from './webhookSchema.ts';
 
-export async function getWebhook(
-  slot: number,
-  appId: number,
-): Promise<Webhook | null> {
-  const response = await accountRequest({
+export async function getWebhook({
+  slot,
+  appId,
+  request = accountRequest,
+}: {
+  slot: number;
+  appId: number;
+  request?: typeof accountRequest;
+}): Promise<Webhook | null> {
+  const response = await request({
     slot,
     path: webhookPath(appId),
   }).catch((cause: unknown) => {

@@ -77,7 +77,7 @@
     loadError = "";
     try {
       const [current, catalog] = await Promise.all([
-        getWebhook(slot, appId),
+        getWebhook({ slot, appId }),
         listWebhookEventTypes(slot),
       ]);
       if (!alive) return;
@@ -137,7 +137,7 @@
 
   function verify() {
     void run(async () => {
-      const verified = await verifyWebhook(slot, appId);
+      const verified = await verifyWebhook({ slot, appId });
       if (!alive) return;
       webhook = verified;
       if (verified.verification?.ok)
@@ -178,7 +178,7 @@
 
   function remove() {
     void run(async () => {
-      await deleteWebhook(slot, appId);
+      await deleteWebhook({ slot, appId });
       if (!alive) return;
       useDraftFrom(null);
       testResult = null;
