@@ -3,12 +3,11 @@ import type { accountRequest } from '$lib/api/accountRequest.ts';
 import { listWebhookEventTypes } from './listWebhookEventTypes.ts';
 
 describe('listWebhookEventTypes', () => {
-  it('reads the catalog with any example payload', async () => {
+  it('reads the catalog', async () => {
     const catalog = [
       {
         name: 'scrobble.stop',
         description: 'A user finished watching.',
-        example: { id: 1, nested: { ok: true } },
       },
     ];
     const request = vi

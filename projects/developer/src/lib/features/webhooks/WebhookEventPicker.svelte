@@ -1,24 +1,13 @@
 <script lang="ts">
-  import JsonHighlight from "$lib/features/developer/JsonHighlight.svelte";
-  import { tokenizeJson } from "$lib/features/developer/tokenizeJson.ts";
   import type { WebhookEventPickerProps } from "./WebhookEventPickerProps.ts";
 
   const { eventTypes, selected, disabled, onToggle }: WebhookEventPickerProps =
     $props();
-
-  const rows = $derived(
-    eventTypes.map((eventType) => ({
-      ...eventType,
-      tokens: tokenizeJson(
-        JSON.stringify(eventType.example, null, 2) ?? "null",
-      ),
-    })),
-  );
 </script>
 
 <fieldset class="trakt-webhook-event-picker" {disabled}>
   <legend class="legend">Event types</legend>
-  {#each rows as row (row.name)}
+  {#each eventTypes as row (row.name)}
     <div class="event">
       <label class="event-label"
         ><input
@@ -31,16 +20,6 @@
           ></span
         ></label
       >
-      <details class="example">
-        <summary class="example-summary"
-          >Example payload<span class="visually-hidden">
-            for {row.name}</span
-          ></summary
-        >
-        <pre class="example-body"><code
-            ><JsonHighlight tokens={row.tokens} /></code
-          ></pre>
-      </details>
     </div>
   {/each}
 </fieldset>
@@ -96,32 +75,6 @@
       color: var(--color-muted);
       font-size: var(--ni-14);
       line-height: 1.5;
-    }
-
-    .example-summary {
-      color: var(--color-muted);
-      font-size: var(--ni-12);
-      cursor: pointer;
-    }
-
-    .example-body {
-      margin: var(--gap-xs) 0 0;
-      padding: var(--gap-s);
-      overflow: auto;
-      max-block-size: var(--ni-256);
-      border-radius: var(--radius-control);
-      background: var(--color-canvas);
-      font-size: var(--ni-12);
-      line-height: 1.6;
-    }
-
-    .visually-hidden {
-      position: absolute;
-      inline-size: 1px;
-      block-size: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
     }
   }
 </style>
