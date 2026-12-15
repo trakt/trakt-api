@@ -2,14 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { webhookEventTypeSchema } from './webhookEventTypeSchema.ts';
 
 describe('webhookEventTypeSchema', () => {
-  it('accepts any example payload', () => {
+  it('reads the name and the description', () => {
     expect(
-      webhookEventTypeSchema.safeParse({
-        name: 'a',
-        description: 'b',
-        example: [1, { c: null }],
-      }).success,
-    ).toBe(true);
+      webhookEventTypeSchema.parse({ name: 'a', description: 'b', extra: 1 }),
+    ).toEqual({ name: 'a', description: 'b' });
   });
 
   it('rejects an entry without a description', () => {
