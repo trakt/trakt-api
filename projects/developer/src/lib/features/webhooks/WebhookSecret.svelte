@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { formatDate } from "$lib/features/apps/formatDate.ts";
+  import { formatDateTime } from "./formatDateTime.ts";
   import { revealWebhookSecret } from "./revealWebhookSecret.ts";
   import { rollWebhookSecret } from "./rollWebhookSecret.ts";
 
@@ -81,6 +81,7 @@
           onclick={reveal}>Reveal</button
         >{:else}<button
           class="action"
+          disabled={busy}
           aria-label="Hide signing secret"
           onclick={hide}>Hide</button
         ><button class="action" aria-label="Copy signing secret" onclick={copy}
@@ -90,7 +91,9 @@
   </div>
 
   {#if previousExpiresAt}<p class="muted" role="status">
-      The previous secret keeps working until {formatDate(previousExpiresAt)}.
+      The previous secret keeps working until {formatDateTime(
+        previousExpiresAt,
+      )}.
     </p>{/if}
   {#if notice}<p class="muted" role="status">{notice}</p>{/if}
   {#if error}<p class="error" role="alert">{error}</p>{/if}
