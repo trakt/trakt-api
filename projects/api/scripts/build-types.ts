@@ -8,7 +8,8 @@
  *
  * Runs tsc for declaration emit, then copies the declarations into `./types`
  * and rewrites relative `.js`/`.ts` import specifiers to `.d.ts` so the types
- * resolve in a declaration-only tree.
+ * resolve in a declaration-only tree. Type arguments Zod derives by itself are
+ * left out, which keeps the package small enough for JSR to process.
  */
 import {
   mkdir,
@@ -20,6 +21,7 @@ import {
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { omitZodObjectDefaults } from './omitZodObjectDefaults.ts';
 
 const root = dirname(import.meta.dir);
 const tmp = await mkdtemp(join(tmpdir(), 'trakt-api-dts-'));
@@ -59,7 +61,8 @@ await Promise.all(
   declarations.map(async (path) => {
     const dest = join(typesDir, path);
     await mkdir(dirname(dest), { recursive: true });
-    await writeFile(dest, rewrite(await readFile(join(tmp, path), 'utf8')));
+    const declaration = await readFile(join(tmp, path), 'utf8');
+    await writeFile(dest, omitZodObjectDefaults(rewrite(declaration)));
   }),
 );
 await rm(tmp, { recursive: true });
