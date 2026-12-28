@@ -7,7 +7,12 @@ import { z } from '../_internal/z.ts';
 import { anticipatedMediaRecommendationResponseSchema } from './schema/response/anticipatedMediaRecommendationResponseSchema.ts';
 import { anticipatedMovieRecommendationResponseSchema } from './schema/response/anticipatedMovieRecommendationResponseSchema.ts';
 import { anticipatedShowRecommendationResponseSchema } from './schema/response/anticipatedShowRecommendationResponseSchema.ts';
+import {
+  personFollowForbiddenResponseSchema,
+  personFollowNotFoundResponseSchema,
+} from '../people/schema/response/personFollowErrorResponseSchema.ts';
 import { recommendationsQuerySchema } from './schema/request/recommendationsQuerySchema.ts';
+import { recommendedPeopleResponseSchema } from './schema/response/recommendedPeopleResponseSchema.ts';
 import { recommendedMovieResponse } from './schema/response/recommendedMovieResponse.ts';
 import { recommendedShowResponse } from './schema/response/recommendedShowResponse.ts';
 
@@ -77,11 +82,61 @@ Hide a show from getting recommended anymore.`,
   { pathPrefix: '/shows' },
 );
 
+const people = builder.router(
+  {
+    recommend: {
+      summary: 'Get people to follow',
+      description: `#### 🔥 VIP Only 🔒 OAuth Required
+Up to 24 actors, directors, writers and creators the user may want to follow. People they already follow or hid are left out.
+
+\`source\` is \`taste\` when the list is based on what the user watched, and \`popular\` when there is too little history.`,
+      path: '/',
+      method: 'GET',
+      responses: {
+        200: recommendedPeopleResponseSchema,
+        401: z.undefined(),
+        403: personFollowForbiddenResponseSchema,
+      },
+    },
+    hide: {
+      summary: 'Hide a recommended person',
+      description: `#### 🔥 VIP Only 🔒 OAuth Required
+Hide a person from getting recommended anymore.`,
+      path: '/:id/hide',
+      method: 'POST',
+      pathParams: idParamsSchema,
+      body: z.undefined(),
+      responses: {
+        204: z.undefined(),
+        401: z.undefined(),
+        403: personFollowForbiddenResponseSchema,
+        404: personFollowNotFoundResponseSchema,
+      },
+    },
+    unhide: {
+      summary: 'Unhide a recommended person',
+      description: `#### 🔥 VIP Only 🔒 OAuth Required
+Let a hidden person get recommended again.`,
+      path: '/:id/hide',
+      method: 'DELETE',
+      pathParams: idParamsSchema,
+      responses: {
+        204: z.undefined(),
+        401: z.undefined(),
+        403: personFollowForbiddenResponseSchema,
+        404: personFollowNotFoundResponseSchema,
+      },
+    },
+  },
+  { pathPrefix: '/people' },
+);
+
 /** ts-rest contract for the `recommendations` endpoints. */
 export const recommendations = builder.router(
   {
     movies,
     shows,
+    people,
   },
   {
     pathPrefix: '/recommendations',
@@ -96,6 +151,12 @@ export type RecommendedMovieResponse = z.infer<typeof recommendedMovieResponse>;
 export { recommendedShowResponse };
 /** The recommended show response payload. */
 export type RecommendedShowResponse = z.infer<typeof recommendedShowResponse>;
+
+export { recommendedPeopleResponseSchema };
+/** The recommended people response payload. */
+export type RecommendedPeopleResponse = z.infer<
+  typeof recommendedPeopleResponseSchema
+>;
 
 export { recommendationsQuerySchema };
 

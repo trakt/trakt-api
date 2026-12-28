@@ -63,6 +63,11 @@ export const personResponseSchema = z.object({
    */
   updated_at: z.string().datetime().nullish(),
   /***
+   * Whether users can follow this person. Only returned when getting a single
+   * person.
+   */
+  followable: z.boolean().nullish(),
+  /***
    * Available if requesting extended `images`.
    */
   images: z

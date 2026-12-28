@@ -51,6 +51,11 @@ const listActivitiesSchema = z.object({
   commented_at: timestampSchema,
 });
 
+const peopleActivitiesSchema = z.object({
+  followed_at: timestampSchema,
+  hidden_at: timestampSchema,
+});
+
 const updatedActivitiesSchema = z.object({
   updated_at: timestampSchema,
 });
@@ -72,6 +77,7 @@ export const lastActivitiesResponseSchema = z.object({
   seasons: seasonActivitiesSchema,
   comments: commentActivitiesSchema,
   lists: listActivitiesSchema,
+  people: peopleActivitiesSchema,
   watchlist: updatedActivitiesSchema,
   favorites: updatedActivitiesSchema,
   collaborations: updatedActivitiesSchema,
