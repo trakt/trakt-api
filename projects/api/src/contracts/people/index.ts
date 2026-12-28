@@ -1,4 +1,4 @@
-import { builder } from '../_internal/builder.ts';
+import { authMetadata, builder } from '../_internal/builder.ts';
 import { extendedMediaQuerySchema } from '../_internal/request/extendedMediaQuerySchema.ts';
 import { extendedPeopleQuerySchema } from '../_internal/request/extendedPeopleQuerySchema.ts';
 import { extendedPersonQuerySchema } from '../_internal/request/extendedPersonQuerySchema.ts';
@@ -15,6 +15,14 @@ import { personLanguageQuerySchema } from './schema/request/personLanguageQueryS
 import { peopleMovieCreditsResponseSchema } from './schema/response/peopleMovieCreditsResponseSchema.ts';
 import { peopleShowCreditsResponseSchema } from './schema/response/peopleShowCreditsResponseSchema.ts';
 import { peopleShowEpisodeCreditsResponseSchema } from './schema/response/peopleShowEpisodeCreditsResponseSchema.ts';
+import { followedPersonResponseSchema } from './schema/response/followedPersonResponseSchema.ts';
+import { followedPersonTitleResponseSchema } from './schema/response/followedPersonTitleResponseSchema.ts';
+import {
+  personFollowConflictResponseSchema,
+  personFollowForbiddenResponseSchema,
+  personFollowLimitResponseSchema,
+  personFollowNotFoundResponseSchema,
+} from './schema/response/personFollowErrorResponseSchema.ts';
 import { personResponseSchema } from './schema/response/personResponseSchema.ts';
 
 const startDateParamsSchema = z.object({
@@ -129,6 +137,41 @@ Returns the award nominations and wins for a person, wins first, then the most r
         404: z.undefined(),
       },
     },
+    follow: {
+      summary: 'Follow a person',
+      description: `#### 🔥 VIP Only 🔒 OAuth Required
+Follow an actor, director, writer or creator. Returns \`201\` for a new follow and \`200\` with the original \`followed_at\` if the user already follows this person.
+
+Check \`followable\` on the person first: anyone else returns a \`409\`. Returns a \`420\` when the user already follows the most people allowed.`,
+      path: '/follow',
+      method: 'POST',
+      pathParams: idParamsSchema,
+      body: z.undefined(),
+      metadata: authMetadata('required'),
+      responses: {
+        200: followedPersonResponseSchema,
+        201: followedPersonResponseSchema,
+        401: z.undefined(),
+        403: personFollowForbiddenResponseSchema,
+        404: personFollowNotFoundResponseSchema,
+        409: personFollowConflictResponseSchema,
+        420: personFollowLimitResponseSchema,
+      },
+    },
+    unfollow: {
+      summary: 'Unfollow a person',
+      description: `#### 🔒 OAuth Required
+Stop following a person. Also returns \`204\` if the user did not follow them.`,
+      path: '/follow',
+      method: 'DELETE',
+      pathParams: idParamsSchema,
+      metadata: authMetadata('required'),
+      responses: {
+        204: z.undefined(),
+        401: z.undefined(),
+        404: personFollowNotFoundResponseSchema,
+      },
+    },
     report: {
       summary: 'Report a person',
       description: `#### 🔒 OAuth Required
@@ -198,6 +241,18 @@ export const people = builder.router(
     pathPrefix: '/people',
   },
 );
+
+export { followedPersonResponseSchema };
+/** The followed person response payload. */
+export type FollowedPersonResponse = z.infer<
+  typeof followedPersonResponseSchema
+>;
+
+export { followedPersonTitleResponseSchema };
+/** The upcoming title with followed people response payload. */
+export type FollowedPersonTitleResponse = z.infer<
+  typeof followedPersonTitleResponseSchema
+>;
 
 export { personResponseSchema };
 /** The person response payload. */
