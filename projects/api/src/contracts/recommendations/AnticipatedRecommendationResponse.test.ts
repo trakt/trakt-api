@@ -12,6 +12,10 @@ const movie = {
   year: 2026,
   ids: { trakt: 1, slug: 'dune-part-three-2026' },
 };
+const person = {
+  name: 'Denis Villeneuve',
+  ids: { trakt: 3, slug: 'denis-villeneuve' },
+};
 const show = {
   title: 'Euphoria',
   year: 2027,
@@ -24,11 +28,14 @@ test('anticipatedMovieRecommendationResponseSchema: parses a dated movie item', 
     score: 0.82,
     sources: [],
     released: '2027-03-12',
+    followed_people: [{ person, roles: ['directing', 'writing'] }],
   };
 
   const parsed = anticipatedMovieRecommendationResponseSchema.parse(item);
 
   expect(parsed.released).toBe('2027-03-12');
+  expect(parsed.followed_people[0]?.person.name).toBe(person.name);
+  expect(parsed.followed_people[0]?.roles).toEqual(['directing', 'writing']);
 });
 
 test('anticipatedShowRecommendationResponseSchema: keeps an unknown release as null', () => {
@@ -37,6 +44,7 @@ test('anticipatedShowRecommendationResponseSchema: keeps an unknown release as n
     score: 0.4,
     sources: [],
     released: null,
+    followed_people: [],
   });
 
   expect(parsed.released).toBeNull();
@@ -44,8 +52,14 @@ test('anticipatedShowRecommendationResponseSchema: keeps an unknown release as n
 
 test('anticipatedMediaRecommendationResponseSchema: parses movie and show items', () => {
   const items = [
-    { movie, score: 0.9, sources: [], released: '2027-03-12' },
-    { show, score: 0.5, sources: [], released: null },
+    {
+      movie,
+      score: 0.9,
+      sources: [],
+      released: '2027-03-12',
+      followed_people: [],
+    },
+    { show, score: 0.5, sources: [], released: null, followed_people: [] },
   ].map((item) => anticipatedMediaRecommendationResponseSchema.parse(item));
 
   expect(items[0]?.movie?.title).toBe(movie.title);
@@ -60,6 +74,7 @@ test('anticipatedMovieRecommendationResponseSchema: rejects a missing released f
       movie,
       score: 1,
       sources: [],
+      followed_people: [],
     }).success,
   ).toBe(false);
 });

@@ -358,7 +358,7 @@ const GLOBAL_LEVEL = builder.router({
   anticipatedRecommendations: {
     summary: 'Get anticipated movie recommendations',
     description: `#### 🔒 OAuth Required 📄 Pagination
-Upcoming movies that have not been released yet, ranked for the taste of the user. Returns at most \`100\` results in total. Each result carries a \`score\` and the \`released\` date (\`YYYY-MM-DD\`, or \`null\` when unknown).`,
+Upcoming movies that have not been released yet, ranked for the taste of the user. Returns at most \`100\` results in total. Each result carries a \`score\` and the \`released\` date (\`YYYY-MM-DD\`, or \`null\` when unknown). \`followed_people\` lists the people the user follows who worked on the title, with their \`roles\`, and is empty when there are none.`,
     path: '/recommendations/anticipated',
     method: 'GET',
     metadata: authMetadata('required'),
